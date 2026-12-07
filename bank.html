@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PawelOS: bank connected</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2328; background: #fff; }
+  textarea { width: 100%; font: 13px/1.4 ui-monospace, Consolas, monospace; padding: .5rem; box-sizing: border-box; }
+  button { font: inherit; padding: .3rem .9rem; margin-top: .5rem; cursor: pointer; }
+  .err { color: #b82417; }
+</style>
+</head>
+<body>
+<!-- Strona powrotu po zgodzie bankowej (Enable Banking). Nic nie wysyła: tylko pokazuje adres z kodem do skopiowania.
+     Kod jest jednorazowy i krótko ważny; serwer PawelOS zamienia go na sesję (sudo pawelos-finanse sesja '<adres>'). -->
+<h1>PawelOS</h1>
+<div id="ok" hidden>
+  <p>Bank wrócił z odpowiedzią. Skopiuj poniższy adres i wklej go w poleceniu na serwerze:</p>
+  <p><code>sudo pawelos-finanse sesja '&lt;adres&gt;'</code></p>
+  <textarea id="adres" rows="4" readonly></textarea>
+  <button type="button" id="kopiuj">Kopiuj</button> <span id="info"></span>
+</div>
+<p id="blad" class="err" hidden></p>
+<p id="pusto" hidden>This page is the return address for PawelOS bank consents. There is nothing to show here.</p>
+<script>
+  'use strict';
+  const p = new URLSearchParams(location.search);
+  if (p.get('error')) {
+    const b = document.getElementById('blad');
+    b.textContent = 'Bank nie wydał zgody: ' + p.get('error') + (p.get('error_description') ? ' (' + p.get('error_description') + ')' : '');
+    b.hidden = false;
+  } else if (p.get('code')) {
+    document.getElementById('adres').value = location.href;
+    document.getElementById('ok').hidden = false;
+    document.getElementById('kopiuj').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(location.href); document.getElementById('info').textContent = 'Skopiowane.'; }
+      catch (e) { document.getElementById('adres').select(); document.getElementById('info').textContent = 'Zaznaczone: Ctrl+C.'; }
+    });
+  } else {
+    document.getElementById('pusto').hidden = false;
+  }
+</script>
+</body>
+</html>
