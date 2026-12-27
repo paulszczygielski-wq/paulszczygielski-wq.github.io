@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>PawelOS: open note</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.6; color: #1f2328; background: #fff; }
+  a.otworz { display: inline-block; padding: .8rem 1.4rem; border-radius: .5rem; background: #6d3fd1; color: #fff; text-decoration: none; font-weight: 600; }
+  .nazwa { overflow-wrap: anywhere; color: #57606a; }
+</style>
+</head>
+<body>
+<!-- Telegram nie przyjmuje linków obsidian:// pod przyciskami, więc przycisk bota otwiera tę stronę, a ona notatkę w Obsidianie.
+     Nazwa vaulta i notatki jest po znaku # w adresie: przeglądarka nie wysyła tej części na serwer. -->
+<h1>PawelOS</h1>
+<div id="ok" hidden>
+  <p><a class="otworz" id="link">Otwórz w Obsidianie</a></p>
+  <p class="nazwa" id="nazwa"></p>
+  <p>Jeśli notatki jeszcze nie ma, poczekaj chwilę na synchronizację Obsidiana.</p>
+</div>
+<p id="pusto" hidden>This page opens a note in the owner's Obsidian app. There is nothing to show here.</p>
+<script>
+  'use strict';
+  const p = new URLSearchParams(location.hash.slice(1));
+  const vault = p.get('vault'), plik = p.get('file');
+  if (vault && plik) {
+    // zawsze obsidian://open z dwoma parametrami, więc obcy link niczego poza otwarciem notatki nie zrobi
+    const adres = 'obsidian://open?vault=' + encodeURIComponent(vault) + '&file=' + encodeURIComponent(plik);
+    document.getElementById('link').href = adres;
+    document.getElementById('nazwa').textContent = plik;
+    document.getElementById('ok').hidden = false;
+    window.addEventListener('load', () => { location.href = adres; });  // gdy przeglądarka to zablokuje, zostaje przycisk
+  } else {
+    document.getElementById('pusto').hidden = false;
+  }
+</script>
+</body>
+</html>
